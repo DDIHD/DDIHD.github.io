@@ -1,0 +1,186 @@
+/*
+ * Shared layout + controls for the faculty demos (Fach*.vue). Not scoped: imported once per app
+ * with `<style>@import "./fach/fach.css";</style>`. Every class is prefixed `fach-` (host pages share
+ * one stylesheet, see GUIDELINES §10). All sizes are container units of the 16:10 .app-stage.
+ */
+@import "../../styles/design-tokens.css";
+
+.fach-app {
+  width: 100%;
+  height: 100%;
+  box-sizing: border-box;
+  overflow: hidden;
+  display: grid;
+  grid-template-columns: 26cqw minmax(0, 1fr);
+  gap: 1.4cqw;
+  padding: 1.4cqw;
+  font-family: var(--font-family-ui);
+  font-size: 1.35cqw;
+  line-height: 1.35;
+  color: var(--color-text-strong);
+  background: var(--color-surface);
+}
+.fach-app *, .fach-app *::before, .fach-app *::after { box-sizing: border-box; }
+
+.fach-side {
+  display: flex;
+  flex-direction: column;
+  gap: 1cqh;
+  min-height: 0;
+  overflow-y: auto;
+  scrollbar-width: thin;
+}
+.fach-main {
+  display: flex;
+  flex-direction: column;
+  gap: 1.2cqh;
+  min-width: 0;
+  min-height: 0;
+}
+
+.fach-panel {
+  border: 0.12cqw solid var(--color-border);
+  border-radius: var(--radius-lg);
+  background: var(--color-surface-alt);
+  padding: 0.9cqw 1.1cqw;
+  display: flex;
+  flex-direction: column;
+  gap: 0.7cqh;
+  min-width: 0;
+}
+.fach-panel--grow { flex: 1; min-height: 0; }
+.fach-panel-title {
+  font-size: 1.05cqw;
+  font-weight: 700;
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+  color: var(--color-primary);
+}
+
+.fach-range {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: baseline;
+  column-gap: 0.6cqw;
+  font-size: 1.2cqw;
+}
+.fach-range-value { font-weight: 700; color: var(--color-primary); font-variant-numeric: tabular-nums; }
+.fach-range input[type="range"] {
+  grid-column: 1 / -1;
+  width: 100%;
+  margin: 0.2cqh 0 0;
+  accent-color: var(--color-primary);
+  height: 2.4cqh;
+}
+
+.fach-btn-row { display: flex; flex-wrap: wrap; gap: 0.5cqw; }
+.fach-btn {
+  font: inherit;
+  font-size: 1.2cqw;
+  padding: 0.5cqh 0.9cqw;
+  border-radius: var(--radius-md);
+  border: 0.12cqw solid var(--color-primary-border);
+  background: var(--color-surface);
+  color: var(--color-primary);
+  cursor: pointer;
+  transition: background 0.15s ease, transform 0.1s ease;
+}
+.fach-btn:hover:not(:disabled) { background: var(--color-primary-soft); }
+.fach-btn:active:not(:disabled) { transform: translateY(0.1cqh); }
+.fach-btn:disabled { opacity: 0.45; cursor: default; }
+.fach-btn--primary {
+  background: var(--gradient-primary);
+  border-color: transparent;
+  color: var(--color-surface);
+  font-weight: 700;
+}
+.fach-btn--primary:hover:not(:disabled) { background: var(--gradient-primary); filter: brightness(1.05); }
+.fach-btn--danger { border-color: var(--color-danger-border); color: var(--color-danger); }
+.fach-btn--danger:hover:not(:disabled) { background: var(--color-danger-soft); }
+
+/* segmented control (radio-like button group) */
+.fach-seg {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.3cqw;
+  padding: 0.3cqw;
+  border-radius: var(--radius-md);
+  background: var(--color-surface-soft);
+}
+.fach-seg button {
+  flex: 1 1 auto;
+  font: inherit;
+  font-size: 1.15cqw;
+  padding: 0.4cqh 0.6cqw;
+  border: 0;
+  border-radius: var(--radius-sm);
+  background: transparent;
+  color: var(--color-text-default);
+  cursor: pointer;
+}
+.fach-seg button.is-active { background: var(--color-surface); color: var(--color-primary); font-weight: 700; box-shadow: var(--shadow-soft); }
+
+.fach-check { display: flex; align-items: center; gap: 0.5cqw; font-size: 1.2cqw; cursor: pointer; }
+.fach-check input { accent-color: var(--color-primary); width: 1.3cqw; height: 1.3cqw; margin: 0; }
+
+.fach-select {
+  font: inherit;
+  font-size: 1.2cqw;
+  padding: 0.3cqh 0.5cqw;
+  border-radius: var(--radius-sm);
+  border: 0.12cqw solid var(--color-border-strong);
+  background: var(--color-surface);
+  color: var(--color-text-strong);
+  width: 100%;
+}
+
+.fach-metrics { display: grid; grid-template-columns: repeat(auto-fit, minmax(9cqw, 1fr)); gap: 0.6cqw; }
+.fach-metric {
+  border-radius: var(--radius-md);
+  background: var(--color-surface);
+  border: 0.12cqw solid var(--color-border-soft);
+  padding: 0.5cqh 0.7cqw;
+  min-width: 0;
+}
+.fach-metric-label { font-size: 1cqw; color: var(--color-text-soft); text-transform: uppercase; letter-spacing: 0.04em; }
+.fach-metric-value { font-size: 1.7cqw; font-weight: 700; color: var(--color-text-strong); font-variant-numeric: tabular-nums; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.fach-metric--good .fach-metric-value { color: rgb(60, 150, 85); }
+.fach-metric--bad .fach-metric-value { color: var(--color-danger); }
+.fach-metric--accent .fach-metric-value { color: var(--color-primary); }
+
+.fach-hint { font-size: 1.15cqw; color: var(--color-text-soft); margin: 0; }
+.fach-note {
+  font-size: 1.15cqw;
+  margin: 0;
+  padding: 0.5cqh 0.8cqw;
+  border-radius: var(--radius-md);
+  background: var(--color-primary-soft);
+  color: var(--color-text-strong);
+}
+.fach-note--warn { background: var(--color-danger-soft); }
+.fach-note--ok { background: var(--color-success-soft); }
+
+.fach-plot { flex: 1; min-height: 0; min-width: 0; display: flex; }
+.fach-row { display: flex; gap: 1cqw; min-height: 0; min-width: 0; }
+.fach-row > * { flex: 1 1 0; min-width: 0; }
+
+.fach-legend { display: flex; flex-wrap: wrap; gap: 0.4cqh 1cqw; font-size: 1.1cqw; color: var(--color-text-default); }
+.fach-legend i { display: inline-block; width: 1.6cqw; height: 0.5cqh; min-height: 0.25cqw; border-radius: 1cqw; vertical-align: middle; margin-right: 0.35cqw; }
+.fach-legend i.fach-dot { width: 0.9cqw; height: 0.9cqw; border-radius: 50%; }
+
+.fach-table { width: 100%; border-collapse: collapse; font-size: 1.1cqw; font-variant-numeric: tabular-nums; }
+.fach-table th, .fach-table td { padding: 0.25cqh 0.5cqw; text-align: right; border-bottom: 0.1cqw solid var(--color-border-soft); white-space: nowrap; }
+.fach-table th:first-child, .fach-table td:first-child { text-align: left; }
+.fach-table th { color: var(--color-text-soft); font-weight: 600; }
+
+.fach-badge {
+  display: inline-block;
+  padding: 0.15cqh 0.6cqw;
+  border-radius: 2cqw;
+  font-size: 1.05cqw;
+  font-weight: 700;
+  background: var(--color-primary-soft);
+  color: var(--color-primary);
+}
+.fach-badge--bad { background: var(--color-danger-soft); color: var(--color-danger); }
+.fach-badge--good { background: var(--color-success-soft); color: rgb(60, 150, 85); }

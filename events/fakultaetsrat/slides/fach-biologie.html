@@ -1,0 +1,26 @@
+<!DOCTYPE html>
+<!-- Faculty demo page "Biologie": content comes from lib/fach-demos.js (key "biologie"), layout from lib/fach-page.js. -->
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Fachspezifisch – Biologie</title>
+  <link rel="stylesheet" href="../lib/slide.css">
+  <link rel="stylesheet" href="../lib/fach-page.css">
+</head>
+<body>
+  <div class="slide">
+    <div class="slide-inner fach-inner">
+      <h1 class="slide-head" data-gumdrop data-gd-size="h3">Biologie</h1>
+      <p class="slide-sub" id="fach-title"></p>
+      <p class="fach-concept" id="fach-concept"></p>
+      <iframe class="slide-app"></iframe>
+      <div class="slide-foot"><a href="#" id="fach-back" class="fach-back">← Zurück zur Übersicht</a><span id="fach-meta"></span></div>
+    </div>
+  </div>
+  <script type="module">
+    import { mountFachDemo } from '../lib/fach-page.js'
+    mountFachDemo('biologie')
+  </script>
+</body>
+</html>

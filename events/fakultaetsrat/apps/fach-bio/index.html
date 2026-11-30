@@ -1,0 +1,79 @@
+<!DOCTYPE html>
+<!--
+  Biologie – "Wer singt da?": BirdNET (TF.js, CC BY-SA 4.0 models) classifies bird songs from a
+  spectrogram; confidence threshold and location/season prior. Standalone demo (new runtime deps),
+  embedded by slides/fach-biologie.html. Models load only after the click on the gate (≈ 59 MB).
+-->
+<html lang="de">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Biologie – Wer singt da?</title>
+  <link rel="stylesheet" href="../fach-common/standalone.css">
+  <style>
+    .bio-spec { flex: 1.1; min-height: 0; display: flex; flex-direction: column; gap: 0.5cqh; }
+    .bio-results { flex: 1; min-height: 0; display: grid; grid-template-columns: 1.4fr 1fr; gap: 1cqw; }
+    .bio-clips { display: grid; grid-template-columns: 1fr 1fr; gap: 0.5cqw; }
+    .bio-clips .fach-btn.is-active { background: var(--color-primary-soft); font-weight: 700; }
+    .bio-status { font-size: 1.15cqw; color: var(--color-text-soft); min-height: 1.6cqw; }
+    .bio-file { font-size: 1.05cqw; }
+    .bio-file input { display: none; }
+  </style>
+</head>
+<body>
+  <div class="sa-shell">
+    <div class="sa-stage" id="stage">
+      <div id="gate" class="sa-gate-host"></div>
+      <div class="fach-app sa-hidden" id="app">
+        <aside class="fach-side">
+          <div class="fach-panel">
+            <div class="fach-panel-title" data-t="Aufnahme|Recording"></div>
+            <div class="bio-clips" id="clips"></div>
+            <div class="fach-btn-row">
+              <label class="fach-btn bio-file"><input type="file" accept="audio/*" id="file"><span data-t="Eigene Datei …|Own file …"></span></label>
+              <button type="button" class="fach-btn" id="mic" data-t="🎙 Live-Mikrofon|🎙 Live microphone"></button>
+            </div>
+            <label class="fach-range">
+              <span data-t="Straßenlärm beimischen|Mix in street noise"></span><span class="fach-range-value" id="noiseVal">0 %</span>
+              <input type="range" id="noise" min="0" max="1.5" step="0.1" value="0">
+            </label>
+          </div>
+          <div class="fach-panel">
+            <div class="fach-panel-title" data-t="Auswertung|Evaluation"></div>
+            <label class="fach-range">
+              <span data-t="Konfidenzschwelle|Confidence threshold"></span><span class="fach-range-value" id="thVal">25 %</span>
+              <input type="range" id="threshold" min="0" max="0.95" step="0.05" value="0.25">
+            </label>
+            <label class="fach-check"><input type="checkbox" id="geo"><span data-t="Standortfilter: Heidelberg|Location filter: Heidelberg"></span></label>
+            <select class="fach-select" id="month"></select>
+            <p class="fach-hint" data-t="Der Filter nutzt ein zweites Modell: Welche Arten kommen hier in diesem Monat überhaupt vor?|The filter uses a second model: which species occur here in this month at all?"></p>
+          </div>
+          <p class="sa-credit" id="credit"></p>
+        </aside>
+        <section class="fach-main">
+          <div class="fach-panel bio-spec">
+            <div class="fach-panel-title" data-t="Spektrogramm (0–12 kHz) – so „sieht“ das Netz den Ton|Spectrogram (0–12 kHz) – how the network “sees” the sound"></div>
+            <canvas class="sa-canvas" id="spec"></canvas>
+            <div class="bio-status" id="status"></div>
+          </div>
+          <div class="bio-results">
+            <div class="fach-panel">
+              <div class="fach-panel-title" data-t="Top-Arten (ganze Aufnahme)|Top species (whole recording)"></div>
+              <div class="sa-bars" id="bars"></div>
+            </div>
+            <div class="fach-panel">
+              <div class="fach-panel-title" data-t="Was passiert hier?|What is happening?"></div>
+              <p class="fach-note" id="note"></p>
+              <div class="fach-metrics">
+                <div class="fach-metric fach-metric--accent"><div class="fach-metric-label" data-t="über Schwelle|above threshold"></div><div class="fach-metric-value" id="nAbove">–</div></div>
+                <div class="fach-metric"><div class="fach-metric-label" data-t="3-s-Fenster|3 s windows"></div><div class="fach-metric-value" id="nWin">–</div></div>
+              </div>
+            </div>
+          </div>
+        </section>
+      </div>
+    </div>
+  </div>
+  <script type="module" src="./bio.js"></script>
+</body>
+</html>

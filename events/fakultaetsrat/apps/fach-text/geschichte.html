@@ -1,0 +1,91 @@
+<!DOCTYPE html>
+<!--
+  Geschichte – "Vom Frakturdruck zur Karte": a Fraktur page rendered in the browser (known ground truth,
+  adjustable ageing) → OCR with Tesseract.js (standard "deu" vs. Fraktur model "frak2021", UB Mannheim)
+  with character error rate → place names (dictionary or AI NER via Transformers.js) → map.
+  Shows error propagation through a KI pipeline.
+-->
+<html lang="de">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Geschichte – Vom Frakturdruck zur Karte</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=UnifrakturMaguntia&display=swap">
+  <link rel="stylesheet" href="../fach-common/standalone.css">
+  <style>
+    .ges-grid { flex: 1; min-height: 0; display: grid; grid-template-columns: 1fr 1fr; grid-template-rows: 1fr 1fr; gap: 1cqw; }
+    .ges-grid > .fach-panel { min-height: 0; overflow: hidden; }
+    .ges-scan { flex: 1; min-height: 0; display: flex; align-items: center; justify-content: center; }
+    .ges-scan canvas { max-width: 100%; max-height: 100%; object-fit: contain; display: block; border-radius: var(--radius-sm); box-shadow: var(--shadow-soft); }
+    .ges-ocr { display: grid; grid-template-columns: 1fr 1fr; gap: 0.8cqw; flex: 1; min-height: 0; }
+    .ges-ocr > div { display: flex; flex-direction: column; min-height: 0; gap: 0.3cqh; }
+    .ges-text { flex: 1; min-height: 0; overflow: auto; font-size: 1cqw; line-height: 1.35; white-space: pre-wrap; color: var(--color-text-default); margin: 0; scrollbar-width: thin; }
+    .ges-ner { font-size: 1.1cqw; line-height: 1.5; }
+    .ent { border-radius: 0.3cqw; padding: 0 0.2cqw; }
+    .ent-ok { background: var(--color-success-soft); outline: 0.12cqw solid var(--color-success-border); }
+    .ent-miss { background: var(--color-danger-soft); outline: 0.12cqw solid var(--color-danger-border); }
+    .ent-per { background: var(--color-primary-soft); }
+    .ent-org { background: var(--color-secondary-soft); }
+    .ges-cer { font-weight: 700; color: var(--color-primary); }
+  </style>
+</head>
+<body>
+  <div class="sa-shell">
+    <div class="sa-stage" id="stage">
+      <div id="gate" class="sa-gate-host"></div>
+      <div class="fach-app sa-hidden" id="app">
+        <aside class="fach-side">
+          <div class="fach-panel">
+            <div class="fach-panel-title" data-t="1 · Quelle|1 · Source"></div>
+            <label class="fach-range">
+              <span data-t="Alterung des Drucks|Ageing of the print"></span><span class="fach-range-value" id="ageVal"></span>
+              <input type="range" id="age" min="0" max="1" step="0.1" value="0.3">
+            </label>
+            <label class="fach-btn ges-upload"><input type="file" accept="image/*" id="file" hidden><span data-t="Eigenen Scan hochladen …|Upload own scan …"></span></label>
+          </div>
+          <div class="fach-panel">
+            <div class="fach-panel-title" data-t="2 · Texterkennung (OCR)|2 · Text recognition (OCR)"></div>
+            <button type="button" class="fach-btn fach-btn--primary" id="ocr" data-t="OCR starten|Run OCR"></button>
+            <p class="fach-hint" id="ocrStatus"></p>
+          </div>
+          <div class="fach-panel">
+            <div class="fach-panel-title" data-t="3 · Orte erkennen|3 · Find places"></div>
+            <select class="fach-select" id="input"></select>
+            <div class="fach-seg">
+              <button type="button" id="dict" class="is-active" data-t="Wörterbuch|Dictionary"></button>
+              <button type="button" id="ai" data-t="KI-NER (≈ 135 MB)|AI NER (≈ 135 MB)"></button>
+            </div>
+            <p class="fach-hint" id="nerStatus"></p>
+          </div>
+          <p class="sa-credit" data-t="Tesseract.js (Apache-2.0) · frak2021: UB Mannheim (Apache-2.0) · NER: distilbert-multilingual-ner-hrl · Karte: Natural Earth (gemeinfrei) · Schrift: UnifrakturMaguntia (OFL)|Tesseract.js (Apache-2.0) · frak2021: UB Mannheim (Apache-2.0) · NER: distilbert-multilingual-ner-hrl · map: Natural Earth (public domain) · font: UnifrakturMaguntia (OFL)"></p>
+        </aside>
+        <section class="fach-main">
+          <div class="ges-grid">
+            <div class="fach-panel">
+              <div class="fach-panel-title" data-t="Druckseite|Printed page"></div>
+              <div class="ges-scan"><canvas id="scan"></canvas></div>
+            </div>
+            <div class="fach-panel">
+              <div class="fach-panel-title" data-t="OCR-Ergebnis (CER = Zeichenfehlerrate)|OCR result (CER = character error rate)"></div>
+              <div class="ges-ocr">
+                <div><span data-t="Standardmodell „deu“|Standard model “deu”"></span><span class="ges-cer" id="cerDeu">–</span><pre class="ges-text" id="txtDeu"></pre></div>
+                <div><span data-t="Frakturmodell „frak2021“|Fraktur model “frak2021”"></span><span class="ges-cer" id="cerFrak">–</span><pre class="ges-text" id="txtFrak"></pre></div>
+              </div>
+            </div>
+            <div class="fach-panel">
+              <div class="fach-panel-title" id="nerTitle" data-t="Erkannte Namen: grün = auf Karte, rot = Ort nicht gefunden|Recognised names: green = on the map, red = place not found"></div>
+              <div class="ges-text ges-ner" id="ner"></div>
+            </div>
+            <div class="fach-panel">
+              <div class="fach-panel-title" id="mapTitle"></div>
+              <canvas class="sa-canvas" id="map"></canvas>
+            </div>
+          </div>
+        </section>
+      </div>
+    </div>
+  </div>
+  <script type="module" src="./geschichte.js"></script>
+</body>
+</html>

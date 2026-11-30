@@ -1,0 +1,60 @@
+/*
+ * Shell for the standalone faculty demos (apps/fach-…/index.html): the same 16:10 stage contract as the
+ * Vue apps (GUIDELINES §3.1) so `fach.css` (copied from src/components/fach/fach.css by
+ * scripts/build-presentation.mjs) works unchanged. All sizes are container units of .sa-stage.
+ */
+@import url("../../styles/fonts.css");
+@import url("./fach.css");
+
+html, body { margin: 0; width: 100%; height: 100%; overflow: hidden; background: var(--color-surface); }
+.sa-shell {
+  width: 100%;
+  height: 100%;
+  container-type: size;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+.sa-stage {
+  width: min(100cqw, calc(100cqh * 16 / 10));
+  height: min(100cqh, calc(100cqw * 10 / 16));
+  container-type: size;
+  overflow: hidden;
+  position: relative;
+}
+
+/* load gate: models are only downloaded after an explicit click (traffic is shown on the button) */
+.sa-gate {
+  height: 100%;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 2cqh;
+  text-align: center;
+  font-family: var(--font-family-ui);
+  color: var(--color-text-default);
+  font-size: 1.5cqw;
+  padding: 0 10cqw;
+}
+.sa-gate h2 { margin: 0; font-size: 2.4cqw; color: var(--color-primary); }
+.sa-gate .fach-btn { font-size: 1.6cqw; padding: 1cqh 2cqw; }
+.sa-progress { width: 40cqw; height: 1.4cqh; border-radius: 1cqw; background: var(--color-surface-soft); overflow: hidden; }
+.sa-progress > span { display: block; height: 100%; width: 0; background: var(--gradient-primary); transition: width 0.2s ease; }
+.sa-error { color: var(--color-danger); }
+.sa-small { font-size: 1.1cqw; color: var(--color-text-soft); }
+.sa-hidden { display: none !important; }
+
+.sa-canvas { display: block; width: 100%; height: 100%; min-height: 0; border-radius: var(--radius-md); }
+.sa-bars { display: flex; flex-direction: column; gap: 0.6cqh; }
+.sa-bar { display: grid; grid-template-columns: minmax(0, 1fr) 14cqw 4.5cqw; align-items: center; gap: 0.6cqw; font-size: 1.2cqw; }
+.sa-bar-name { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.sa-bar-name small { color: var(--color-text-soft); font-style: italic; }
+.sa-bar-track { height: 1.6cqh; border-radius: 1cqw; background: var(--color-surface-soft); overflow: hidden; }
+.sa-bar-fill { display: block; height: 100%; border-radius: 1cqw; background: var(--gradient-primary); }
+.sa-bar.is-dim { opacity: 0.35; }
+.sa-bar-value { text-align: right; font-weight: 700; font-variant-numeric: tabular-nums; }
+.sa-credit { font-size: 0.95cqw; color: var(--color-text-soft); margin: 0; }
+.sa-credit a { color: inherit; }
+.sa-gate-host { height: 100%; }
+.sa-gate-host:empty { display: none; }

@@ -1,0 +1,76 @@
+<!DOCTYPE html>
+<!--
+  Politik – "Wie nah sind sich Reden?": real Bundestag speech excerpts (Bundestag-v2 / ParlSpeech, CC0,
+  fetched from the Hugging Face datasets server) embedded with multilingual-e5-small (Transformers.js),
+  PCA map, nearest neighbours of an own sentence, embedding-based zero-shot with editable labels (framing).
+-->
+<html lang="de">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Politik – Wie nah sind sich Reden?</title>
+  <link rel="stylesheet" href="../fach-common/standalone.css">
+  <style>
+    .pol-input { font: inherit; font-size: 1.15cqw; width: 100%; padding: 0.4cqh 0.5cqw; border-radius: var(--radius-sm); border: 0.12cqw solid var(--color-border-strong); box-sizing: border-box; }
+    .pol-map { flex: 1.6; min-height: 0; display: flex; flex-direction: column; gap: 0.4cqh; }
+    .pol-bottom { flex: 1; min-height: 0; display: grid; grid-template-columns: 1.3fr 1fr; gap: 1cqw; }
+    .pol-hover { font-size: 1.05cqw; color: var(--color-text-default); min-height: 3.2cqw; max-height: 3.2cqw; overflow: hidden; }
+    .pol-list { margin: 0; padding: 0; list-style: none; font-size: 1.02cqw; display: flex; flex-direction: column; gap: 0.4cqh; overflow: hidden; }
+    .pol-list li { display: grid; grid-template-columns: 4.2cqw 1fr; gap: 0.5cqw; }
+    .pol-list b { color: var(--color-primary); font-variant-numeric: tabular-nums; }
+    .pol-labels { display: grid; gap: 0.4cqh; }
+  </style>
+</head>
+<body>
+  <div class="sa-shell">
+    <div class="sa-stage" id="stage">
+      <div id="gate" class="sa-gate-host"></div>
+      <div class="fach-app sa-hidden" id="app">
+        <aside class="fach-side">
+          <div class="fach-panel">
+            <div class="fach-panel-title" data-t="Einfärben nach|Colour by"></div>
+            <div class="fach-seg">
+              <button type="button" id="byTopic" class="is-active" data-t="Thema|Topic"></button>
+              <button type="button" id="byParty" data-t="Fraktion|Party"></button>
+            </div>
+            <div class="fach-legend" id="legend"></div>
+          </div>
+          <div class="fach-panel">
+            <div class="fach-panel-title" data-t="Eigener Satz → Stern ★|Own sentence → star ★"></div>
+            <input class="pol-input" id="query">
+            <button type="button" class="fach-btn fach-btn--primary" id="embed" data-t="Einbetten|Embed"></button>
+          </div>
+          <div class="fach-panel">
+            <div class="fach-panel-title" data-t="Zero-Shot: Welches Etikett passt?|Zero-shot: which label fits?"></div>
+            <div class="pol-labels" id="labels"></div>
+            <div class="fach-btn-row">
+              <button type="button" class="fach-btn" id="classify" data-t="Bewerten|Score"></button>
+              <button type="button" class="fach-btn" id="reframe" data-t="Umformulieren|Reframe"></button>
+            </div>
+          </div>
+          <p class="sa-credit" id="credit"></p>
+        </aside>
+        <section class="fach-main">
+          <div class="fach-panel pol-map">
+            <div class="fach-panel-title" id="mapTitle"></div>
+            <canvas class="sa-canvas" id="map"></canvas>
+            <div class="pol-hover" id="hover"></div>
+          </div>
+          <div class="pol-bottom">
+            <div class="fach-panel">
+              <div class="fach-panel-title" data-t="Nächste Nachbarn (Kosinus-Ähnlichkeit)|Nearest neighbours (cosine similarity)"></div>
+              <ul class="pol-list" id="neighbours"></ul>
+            </div>
+            <div class="fach-panel">
+              <div class="fach-panel-title" data-t="Zero-Shot-Ergebnis|Zero-shot result"></div>
+              <div class="sa-bars" id="zs"></div>
+              <p class="fach-note" id="zsNote"></p>
+            </div>
+          </div>
+        </section>
+      </div>
+    </div>
+  </div>
+  <script type="module" src="./politik.js"></script>
+</body>
+</html>

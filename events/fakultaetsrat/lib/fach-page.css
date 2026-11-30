@@ -1,0 +1,111 @@
+/* Faculty demo pages (slides/fach-*.html): compact head so the embedded demo gets most of the 4:3 frame. */
+.fach-inner { gap: 1.6cqh; padding: 3.5cqh 3cqw 2.5cqh; }
+.fach-inner .slide-sub { margin: -0.6cqh 0 0; font-size: 1.7cqw; }
+.fach-concept {
+  flex: 0 0 auto;
+  margin: 0 4cqw;
+  font-size: 1.45cqw;
+  line-height: 1.35;
+  text-align: center;
+  color: var(--color-text-default);
+}
+.fach-inner .slide-foot { font-size: 1.15cqw; gap: 2cqw; }
+/* "← Zurück zur Übersicht": a clear pill button (bottom left, next to the deck's own arrows). */
+.fach-inner .slide-foot { align-items: center; }
+.fach-back {
+  flex: 0 0 auto;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4em;
+  padding: 0.55em 1.2em;
+  border-radius: 2cqw;
+  background: var(--gradient-primary);
+  color: var(--color-surface) !important;
+  font-size: 1.45cqw;
+  font-weight: 700;
+  text-decoration: none;
+  white-space: nowrap;
+  cursor: pointer;
+  box-shadow: 0 0.3cqw 1.2cqw rgba(111, 62, 134, 0.3);
+  transition: transform 0.15s ease, box-shadow 0.15s ease;
+}
+.fach-back:hover, .fach-back:focus-visible { transform: translateY(-0.2cqw); box-shadow: 0 0.5cqw 1.6cqw rgba(111, 62, 134, 0.4); outline: none; }
+.fach-inner .slide-foot span { text-align: right; }
+
+/* ⓘ button after the demo title + its explanation popover (top layer, centred by the browser: no positioning). */
+.fach-info-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 1.45em;
+  height: 1.45em;
+  margin-left: 0.5em;
+  padding: 0;
+  vertical-align: -0.2em;
+  border: 0;
+  border-radius: 50%;
+  background: var(--gradient-primary);
+  color: var(--color-surface);
+  font: italic 700 0.95em/1 Georgia, "Times New Roman", serif;
+  text-transform: none;
+  cursor: help;
+  box-shadow: 0 0 0 0.35cqw rgba(211, 131, 248, 0.35), 0 0.2cqw 0.8cqw rgba(111, 62, 134, 0.35);
+  animation: fach-info-pulse 2.4s ease-in-out 3;
+  transition: transform 0.15s ease, box-shadow 0.15s ease;
+}
+.fach-info-btn:hover, .fach-info-btn.is-open, .fach-info-btn:focus-visible {
+  transform: scale(1.12);
+  box-shadow: 0 0 0 0.5cqw rgba(211, 131, 248, 0.5), 0 0.3cqw 1cqw rgba(111, 62, 134, 0.45);
+  outline: none;
+}
+/* draws attention a few times after the page opens, then stays calm */
+@keyframes fach-info-pulse {
+  0%, 100% { box-shadow: 0 0 0 0.35cqw rgba(211, 131, 248, 0.35), 0 0.2cqw 0.8cqw rgba(111, 62, 134, 0.35); }
+  50% { box-shadow: 0 0 0 0.9cqw rgba(211, 131, 248, 0.15), 0 0.2cqw 0.8cqw rgba(111, 62, 134, 0.35); }
+}
+@media (prefers-reduced-motion: reduce) { .fach-info-btn { animation: none; } }
+.fach-info {
+  width: min(60cqw, 90vw);
+  max-height: 80vh;
+  overflow: auto;
+  box-sizing: border-box;
+  margin: auto;
+  padding: 1.6em 1.9em;
+  border: 0.15cqw solid var(--color-primary-border);
+  border-radius: 1cqw;
+  background: var(--color-surface);
+  box-shadow: 0 0.6cqw 3cqw rgba(111, 62, 134, 0.25);
+  font-family: var(--font-family-ui);
+  font-size: 1.45cqw;
+  line-height: 1.45;
+  color: var(--color-text-default);
+  text-transform: none;
+  letter-spacing: normal;
+  font-weight: 400;
+}
+.fach-info::backdrop { background: rgba(239, 236, 243, 0.55); }
+.fach-info-title { font-size: 1.15em; font-weight: 700; color: var(--color-primary); margin-bottom: 0.6em; }
+.fach-info section + section { margin-top: 0.8em; }
+.fach-info h3 { margin: 0 0 0.2em; font-size: 0.8em; letter-spacing: 0.06em; text-transform: uppercase; color: var(--color-text-strong); }
+.fach-info p { margin: 0; }
+
+/* Orange "notice" variant of the ⓘ button (overview slide): deliberately eye-catching. */
+.fach-info-btn--notice {
+  animation: none;
+  vertical-align: middle;
+  width: 1.6em;
+  height: 1.6em;
+  margin: 0;
+  border: 0;
+  background: rgb(230, 140, 20);
+  color: var(--color-surface);
+  font-size: 2.4cqw;
+  box-shadow: 0 0 0 0.45cqw rgba(230, 140, 20, 0.3);
+}
+.fach-info-btn--notice:hover, .fach-info-btn--notice.is-open, .fach-info-btn--notice:focus-visible {
+  background: rgb(200, 110, 0);
+  color: var(--color-surface);
+  box-shadow: 0 0 0 0.6cqw rgba(230, 140, 20, 0.4);
+}
+.fach-info--notice { border-color: rgba(230, 140, 20, 0.8); }
+.fach-info--notice .fach-info-title { color: rgb(190, 100, 0); }

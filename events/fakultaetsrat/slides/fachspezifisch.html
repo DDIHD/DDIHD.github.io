@@ -1,0 +1,118 @@
+<!DOCTYPE html>
+<!--
+  "Fachspezifische Anwendungen": one card per faculty demo (data from lib/fach-demos.js).
+  Clicking / tapping a card jumps to its demo page (slides/fach-<key>.html, listed in deck.config.js).
+  Navigation: "back" = previous slide, "forward" = no-op; on the demo pages both directions return here.
+  Each card shows the method, the rough data traffic on first load and the licences of models / data.
+-->
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Fachspezifische Anwendungen</title>
+  <link rel="stylesheet" href="../lib/slide.css">
+  <link rel="stylesheet" href="../lib/fach-page.css">
+  <style>
+    .sim-inner { gap: 2.4cqh; }
+    /* headline keeps the full width (gumdrop grids size from it); the orange ⓘ sits at the right end */
+    .sim-head-row { flex: 0 0 auto; display: grid; grid-template-columns: 4cqw minmax(0, 1fr) 4cqw; align-items: center; gap: 1cqw; }
+    .sim-head-row .slide-head { grid-column: 2; }
+    #sim-notice { grid-column: 3; justify-self: center; }
+    .sim-body { justify-content: center; }
+    .sim-grid {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      grid-auto-rows: 1fr;
+      gap: 1.6cqw;
+      min-height: 0;
+    }
+    .sim-card {
+      box-sizing: border-box;
+      min-height: 0;
+      padding: 1.1cqw 1.2cqw;
+      border: 0.3cqw solid rgba(111, 62, 134, 0.35);
+      border-radius: 1cqw;
+      background: #fff;
+      font: inherit;
+      color: inherit;
+      text-align: left;
+      cursor: pointer;
+      display: flex;
+      flex-direction: column;
+      gap: 0.45cqh;
+      overflow: hidden;
+      transition: transform 0.15s ease, border-color 0.2s ease, background 0.2s ease;
+    }
+    .sim-card:hover { transform: translateY(-0.4cqw); border-color: #6f3e86; background: #f8f1fc; }
+    .sim-card:focus-visible { outline: none; border-color: #6f3e86; }
+    .sim-fach { font-size: 1.05cqw; font-weight: 700; letter-spacing: 0.05em; text-transform: uppercase; color: var(--color-primary); }
+    .sim-title { font-size: 1.45cqw; font-weight: 700; line-height: 1.2; color: var(--color-text-strong); }
+    .sim-method { font-size: 1.05cqw; line-height: 1.3; color: var(--color-text-default); }
+    .sim-traffic { align-self: flex-start; font-size: 0.95cqw; margin-top: auto; padding: 0.15cqh 0.6cqw; border-radius: 2cqw; font-size: 1cqw; font-weight: 700; background: var(--color-primary-soft); color: var(--color-primary); }
+    .sim-traffic.is-heavy { background: var(--color-danger-soft); color: var(--color-danger); }
+    .sim-lic { font-size: 0.85cqw; line-height: 1.25; color: var(--color-text-soft); display: -webkit-box; -webkit-line-clamp: 4; -webkit-box-orient: vertical; overflow: hidden; }
+    .sim-note { font-size: 1.1cqw; text-align: center; color: var(--color-text-soft); margin: 0; }
+  </style>
+</head>
+<body>
+  <div class="slide">
+    <div class="slide-inner sim-inner">
+      <div class="sim-head-row">
+        <h1 class="slide-head" data-gumdrop data-gd-size="h3">Fachspezifische Anwendungen</h1>
+        <span id="sim-notice"></span>
+      </div>
+
+      <main class="slide-body sim-body">
+        <div class="sim-grid" id="sim-grid"></div>
+        <p class="sim-note">Karte antippen → Demo · Datenmenge beim ersten Laden (danach Browser-Cache) · alle Demos laufen lokal im Browser</p>
+      </main>
+    </div>
+  </div>
+
+  <script type="module">
+    import { initSlide } from '../lib/slide.js'
+    import { FACH_DEMOS, goToSlide } from '../lib/fach-demos.js'
+    import { createInfo } from '../lib/info-popover.js'
+
+    // orange ⓘ next to the headline: how the demos were made
+    const notice = createInfo({
+      id: 'sim-notice-panel',
+      label: 'Hinweis zu den Anwendungen',
+      title: 'Hinweis zu den Anwendungen',
+      buttonClass: 'fach-info-btn--notice',
+      sections: [['', 'Alle fachspezifischen Anwendungen basieren auf veröffentlichten KI-Modellen und Anwendungsfällen, jedoch wurden sie für diese Vorstellung maschinell kuratiert und eingebunden, sodass Fehler entstehen können. Bei Interesse können diese und ähnliche Fälle kontrolliert ausgearbeitet werden.']]
+    })
+    notice.panel.classList.add('fach-info--notice')
+    document.getElementById('sim-notice').append(notice.button)
+
+    const grid = document.getElementById('sim-grid')
+    for (const demo of FACH_DEMOS) {
+      const button = document.createElement('button')
+      button.type = 'button'
+      button.className = 'sim-card'
+      button.innerHTML = `
+        <div class="sim-fach"></div>
+        <div class="sim-title"></div>
+        <div class="sim-method"></div>
+        <div class="sim-traffic"></div>
+        <div class="sim-lic"></div>`
+      button.querySelector('.sim-fach').textContent = demo.fach
+      button.querySelector('.sim-title').textContent = demo.title
+      button.querySelector('.sim-method').textContent = demo.method
+      const traffic = button.querySelector('.sim-traffic')
+      traffic.textContent = `↓ ${demo.traffic}${demo.trafficExtra ? ` · ${demo.trafficExtra}` : ''}`
+      traffic.classList.toggle('is-heavy', parseFloat((demo.traffic.match(/\d+(?:,\d+)?/) || ['0'])[0].replace(',', '.')) >= 50)
+      button.querySelector('.sim-lic').textContent = demo.licenses.join(' · ')
+      button.title = demo.licenses.join('\n')
+      button.addEventListener('click', () => goToSlide(demo.key))
+      grid.appendChild(button)
+    }
+
+    initSlide()
+    // Overview = end of the linear deck: "back" goes to the previous slide as usual, "forward" stays here
+    // (the demos after this slide are only reached via the cards, and they all lead back here).
+    window.__deck.next = () => true
+    document.documentElement.dataset.deckNav = 'no-next' // the deck hides its › button here
+  </script>
+</body>
+</html>
