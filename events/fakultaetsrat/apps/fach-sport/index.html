@@ -2,7 +2,7 @@
 <!--
   Sport – "Kniebeugen zählen: Regel vs. Lernen": MediaPipe Pose Landmarker (pre-trained feature
   extractor) → joint angles (feature engineering) → rule-based counter (hysteresis) vs. kNN trained on
-  frames labelled live. Standalone demo (new runtime deps), embedded by slides/fach-sport.html.
+  frames the rule labels (they fly into panel B), prediction shown as a green ↔ red card. Standalone demo (new runtime deps), embedded by slides/fach-sport.html.
   Camera only after an explicit click; nothing is recorded or stored.
 -->
 <html lang="de">
@@ -13,16 +13,89 @@
   <link rel="stylesheet" href="../fach-common/standalone.css">
   <style>
     .sp-top { flex: 1.7; min-height: 0; display: grid; grid-template-columns: 1.5fr 1fr; gap: 1cqw; }
-    .sp-video { min-height: 0; display: grid; place-items: center; background: var(--color-surface-soft); border-radius: var(--radius-lg); overflow: hidden; }
+    .sp-video { min-height: 0; display: grid; grid-template: minmax(0, 1fr) / minmax(0, 1fr); place-items: center; background: var(--color-surface-soft); border-radius: var(--radius-lg); overflow: hidden; }
     .sp-video > * { grid-area: 1 / 1; max-width: 100%; max-height: 100%; }
     .sp-video video { object-fit: contain; width: 100%; height: 100%; }
     .sp-video canvas { width: 100%; height: 100%; pointer-events: none; }
-    .sp-plot { flex: 1; min-height: 0; display: flex; flex-direction: column; }
+    .sp-bottom { flex: 1; min-height: 0; display: grid; grid-template-columns: 1.9fr 1fr; gap: 1cqw; }
+    .sp-plot { min-height: 0; display: flex; flex-direction: column; }
     .sp-big { font-size: 3.4cqw; font-weight: 700; color: var(--color-primary); font-variant-numeric: tabular-nums; }
-    .sp-counters { display: grid; grid-template-columns: 1fr 1fr; gap: 0.8cqw; }
     .sp-counter { border-radius: var(--radius-md); border: 0.12cqw solid var(--color-border-soft); background: var(--color-surface); padding: 0.6cqh 0.8cqw; }
     .sp-counter .fach-metric-label { font-size: 1cqw; }
-    .sp-label-btns { display: grid; grid-template-columns: 1fr 1fr; gap: 0.5cqw; }
+    /* B: example counters (targets of the flying samples) */
+    .sp-examples { display: grid; grid-template-columns: 1fr 1fr; gap: 0.5cqw; }
+    .sp-ex { border-radius: var(--radius-md); padding: 0.4cqh 0.6cqw; font-size: 1.05cqw; font-weight: 700; text-align: center; font-variant-numeric: tabular-nums; transition: transform 0.15s ease; }
+    .sp-ex--up { background: rgba(70, 170, 95, 0.16); color: rgb(45, 130, 70); }
+    .sp-ex--down { background: rgba(200, 60, 80, 0.14); color: rgb(175, 45, 65); }
+    .sp-ex.is-hit { transform: scale(1.12); }
+    .sp-train.is-stale { box-shadow: 0 0 0 0.25cqw rgba(230, 150, 40, 0.55); }
+    /* B: model prediction card, green (oben) ↔ red (unten) by p(unten) */
+    .sp-pred {
+      --p: 0.5;
+      min-height: 0;
+      border-radius: var(--radius-lg);
+      padding: 1cqh 1cqw;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 0.4cqh;
+      text-align: center;
+      color: #fff;
+      background: color-mix(in srgb, rgb(200, 60, 80) calc(var(--p) * 100%), rgb(60, 160, 90));
+      transition: background 0.15s linear;
+    }
+    .sp-pred.is-untrained { background: var(--color-surface-soft); color: var(--color-text-soft); }
+    .sp-pred-title { font-size: 1cqw; font-weight: 700; letter-spacing: 0.04em; text-transform: uppercase; opacity: 0.9; }
+    .sp-pred-label { font-size: 3.6cqw; font-weight: 800; line-height: 1.05; }
+    .sp-pred.is-untrained .sp-pred-label { font-size: 1.4cqw; font-weight: 600; }
+    .sp-pred-sub { font-size: 1cqw; font-variant-numeric: tabular-nums; opacity: 0.9; }
+    /* a sample flying from the angle curve to its counter in panel B */
+    .sp-fly {
+      position: absolute;
+      z-index: 20;
+      pointer-events: none;
+      padding: 0.15cqh 0.5cqw;
+      border-radius: 1cqw;
+      font-size: 0.9cqw;
+      font-weight: 700;
+      color: #fff;
+      white-space: nowrap;
+      box-shadow: 0 0.2cqh 0.6cqh rgba(0, 0, 0, 0.2);
+    }
+    .sp-fly--up { background: rgb(60, 160, 90); }
+    .sp-fly--down { background: rgb(200, 60, 80); }
+    /* guided demo: "▶ Demo" in the Quelle panel, a tooltip with remarks that walks through fixed steps */
+    .sp-title-row { display: flex; align-items: center; justify-content: space-between; gap: 0.5cqw; }
+    .sp-tour-btn { text-transform: none; letter-spacing: normal; font-size: 1cqw; padding: 0.3cqh 0.8cqw; }
+    .sp-tour-target { position: relative; z-index: 15; box-shadow: 0 0 0 0.35cqw rgba(230, 140, 20, 0.85), 0 0 1.6cqw rgba(230, 140, 20, 0.45) !important; border-radius: var(--radius-md); }
+    .sp-tour {
+      position: absolute;
+      z-index: 30;
+      width: 24cqw;
+      box-sizing: border-box;
+      padding: 1.2cqh 1.1cqw 1cqh;
+      border: 0.18cqw solid rgb(230, 140, 20);
+      border-radius: var(--radius-lg);
+      background: var(--color-surface);
+      box-shadow: 0 0.6cqh 2.4cqh rgba(0, 0, 0, 0.18);
+      font-family: var(--font-family-ui);
+      font-size: 1.2cqw;
+      line-height: 1.4;
+      color: var(--color-text-default);
+      transition: left 0.35s ease, top 0.35s ease;
+    }
+    .sp-tour[hidden] { display: none; }
+    .sp-tour-arrow { position: absolute; width: 1.2cqw; height: 1.2cqw; background: inherit; border: inherit; border-width: 0 0 0.18cqw 0.18cqw; transform: rotate(45deg); }
+    .sp-tour[data-side="right"] .sp-tour-arrow { left: -0.7cqw; top: calc(50% - 0.6cqw); }
+    .sp-tour[data-side="left"] .sp-tour-arrow { right: -0.7cqw; top: calc(50% - 0.6cqw); transform: rotate(225deg); }
+    .sp-tour[data-side="below"] .sp-tour-arrow { top: -0.7cqw; left: calc(50% - 0.6cqw); transform: rotate(135deg); }
+    .sp-tour[data-side="above"] .sp-tour-arrow { bottom: -0.7cqw; left: calc(50% - 0.6cqw); transform: rotate(-45deg); }
+    .sp-tour-text { margin: 0 0 1cqh; }
+    .sp-tour-foot { display: flex; align-items: center; justify-content: space-between; gap: 0.6cqw; }
+    .sp-tour-step { font-size: 0.95cqw; color: var(--color-text-soft); font-variant-numeric: tabular-nums; }
+    .sp-tour-close { border: 0; background: none; padding: 0 0.3cqw; font-size: 1.3cqw; line-height: 1; color: var(--color-text-soft); cursor: pointer; }
+    .sp-tour-close:hover { color: var(--color-text-strong); }
     .sp-upload input { display: none; }
   </style>
 </head>
@@ -33,15 +106,16 @@
       <div class="fach-app sa-hidden" id="app">
         <aside class="fach-side">
           <div class="fach-panel">
-            <div class="fach-panel-title" data-t="Quelle|Source"></div>
+            <div class="fach-panel-title sp-title-row"><span data-t="Quelle|Source"></span><button type="button" class="fach-btn fach-btn--primary sp-tour-btn" id="tour" data-t="▶ Demo|▶ Demo"></button></div>
             <div class="fach-btn-row">
               <button type="button" class="fach-btn" id="srcExample" data-t="Beispielvideo|Example video"></button>
+              <button type="button" class="fach-btn" id="srcFront" data-t="Frontal|Front view"></button>
               <label class="fach-btn sp-upload"><input type="file" accept="video/*" id="file"><span data-t="Eigenes Video|Own video"></span></label>
               <button type="button" class="fach-btn" id="srcCam" data-t="📷 Kamera|📷 Camera"></button>
             </div>
             <p class="fach-hint" data-t="Kamera nur nach Klick; Bilder werden nur im Speicher verarbeitet, nichts wird aufgezeichnet.|Camera only after a click; frames are processed in memory only, nothing is recorded."></p>
           </div>
-          <div class="fach-panel">
+          <div class="fach-panel" id="panelA">
             <div class="fach-panel-title" data-t="A · Regel (von Hand festgelegt)|A · Rule (set by hand)"></div>
             <label class="fach-range">
               <span data-t="„unten“ wenn Kniewinkel <|“down” if knee angle <"></span><span class="fach-range-value" id="downVal"></span>
@@ -54,12 +128,13 @@
           </div>
           <div class="fach-panel">
             <div class="fach-panel-title" data-t="B · Lernen aus Beispielen (kNN)|B · Learn from examples (kNN)"></div>
-            <div class="sp-label-btns">
-              <button type="button" class="fach-btn" id="labUp"></button>
-              <button type="button" class="fach-btn" id="labDown"></button>
+            <div class="sp-examples">
+              <div class="sp-ex sp-ex--up" id="exUp"></div>
+              <div class="sp-ex sp-ex--down" id="exDown"></div>
             </div>
             <button type="button" class="fach-btn" id="autoLabel" data-t="20 Beispiele je Klasse von der Regel übernehmen|Take 20 examples per class from the rule"></button>
-            <p class="fach-hint" data-t="Merkmale: Knie-, Hüftwinkel, Rumpfneigung, Hüfthöhe. Klicken, während die Person oben bzw. unten ist.|Features: knee and hip angle, trunk lean, hip height. Click while the person is up or down."></p>
+            <button type="button" class="fach-btn fach-btn--primary sp-train" id="train" data-t="Modell trainieren|Train model"></button>
+            <p class="fach-hint" data-t="Die Regel markiert passende Momente als „oben“ / „unten“. Das Modell lernt daraus mit vier Merkmalen: Knie-, Hüftwinkel, Rumpfneigung, Hüfthöhe.|The rule marks fitting moments as “up” / “down”. The model learns from them with four features: knee and hip angle, trunk lean, hip height."></p>
           </div>
           <button type="button" class="fach-btn fach-btn--danger" id="reset" data-t="Zähler + Beispiele zurücksetzen|Reset counters + examples"></button>
           <p class="sa-credit" id="credit"></p>
@@ -73,16 +148,20 @@
             <div class="fach-panel">
               <div class="fach-panel-title" data-t="Kniewinkel (Hüfte–Knie–Knöchel)|Knee angle (hip–knee–ankle)"></div>
               <div class="sp-big" id="angle">–</div>
-              <div class="sp-counters">
-                <div class="sp-counter"><div class="fach-metric-label" data-t="Wiederholungen: Regel|Reps: rule"></div><div class="sp-big" id="repsRule">0</div><div class="fach-hint" id="stateRule"></div></div>
-                <div class="sp-counter"><div class="fach-metric-label" data-t="Wiederholungen: kNN|Reps: kNN"></div><div class="sp-big" id="repsKnn">0</div><div class="fach-hint" id="stateKnn"></div></div>
-              </div>
+              <div class="sp-counter"><div class="fach-metric-label" data-t="A · Wiederholungen (Regel)|A · Reps (rule)"></div><div class="sp-big" id="repsRule">0</div><div class="fach-hint" id="stateRule"></div></div>
               <p class="fach-note" id="note"></p>
             </div>
           </div>
-          <div class="fach-panel sp-plot">
-            <div class="fach-panel-title" data-t="Kniewinkel über die Zeit · Linien = Schwellen der Regel|Knee angle over time · lines = rule thresholds"></div>
-            <canvas class="sa-canvas" id="plot"></canvas>
+          <div class="sp-bottom">
+            <div class="fach-panel sp-plot">
+              <div class="fach-panel-title" data-t="Kniewinkel über die Zeit · Linien = Schwellen der Regel · Punkte = Trainingsbeispiele|Knee angle over time · lines = rule thresholds · dots = training examples"></div>
+              <canvas class="sa-canvas" id="plot"></canvas>
+            </div>
+            <div class="sp-pred is-untrained" id="pred">
+              <div class="sp-pred-title" data-t="B · Vorhersage des Modells|B · Model prediction"></div>
+              <div class="sp-pred-label" id="predLabel"></div>
+              <div class="sp-pred-sub" id="predSub"></div>
+            </div>
           </div>
         </section>
       </div>

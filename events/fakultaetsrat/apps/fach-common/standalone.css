@@ -23,6 +23,9 @@ html, body { margin: 0; width: 100%; height: 100%; overflow: hidden; background:
   position: relative;
 }
 
+/* enlarged demo page: use the whole iframe instead of a 16:10 box */
+.sa-fill .sa-stage { width: 100cqw; height: 100cqh; }
+
 /* load gate: models are only downloaded after an explicit click (traffic is shown on the button) */
 .sa-gate {
   height: 100%;

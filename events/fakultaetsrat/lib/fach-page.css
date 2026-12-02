@@ -30,7 +30,32 @@
   transition: transform 0.15s ease, box-shadow 0.15s ease;
 }
 .fach-back:hover, .fach-back:focus-visible { transform: translateY(-0.2cqw); box-shadow: 0 0.5cqw 1.6cqw rgba(111, 62, 134, 0.4); outline: none; }
-.fach-inner .slide-foot span { text-align: right; }
+.fach-inner .slide-foot span { text-align: right; margin-left: auto; }
+
+/* Enlarge toggle next to the back link (shown once the demo runs): the demo takes over the head area. */
+.fach-enlarge {
+  flex: 0 0 auto;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 2.9cqw;
+  height: 2.9cqw;
+  margin-left: -1cqw;
+  padding: 0;
+  border: 0.15cqw solid var(--color-primary-border);
+  border-radius: 50%;
+  background: var(--color-surface);
+  color: var(--color-primary);
+  cursor: pointer;
+  transition: transform 0.15s ease, background 0.15s ease;
+}
+.fach-enlarge[hidden] { display: none; }
+.fach-enlarge svg { width: 60%; height: 60%; fill: none; stroke: currentColor; stroke-width: 2.4; stroke-linecap: round; stroke-linejoin: round; }
+.fach-enlarge:hover, .fach-enlarge:focus-visible { transform: scale(1.08); background: var(--color-primary-soft); outline: none; }
+.fach-inner.is-enlarged { padding-top: 1.5cqh; }
+.fach-inner.is-enlarged > .slide-head,
+.fach-inner.is-enlarged > .slide-sub,
+.fach-inner.is-enlarged > .fach-concept { display: none; }
 
 /* ⓘ button after the demo title + its explanation popover (top layer, centred by the browser: no positioning). */
 .fach-info-btn {

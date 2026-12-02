@@ -124,8 +124,8 @@ export const FACH_DEMOS = [
     key: 'sport', fach: 'Sport', head: 'Sport', title: 'Kniebeugen zählen: Regel vs. Lernen',
     explain: [
       ["Worum geht's?", "Ein fertig trainiertes Modell (MediaPipe) erkennt im Video 33 Körperpunkte wie Hüfte, Knie und Knöchel. Daraus berechnen wir Gelenkwinkel – und zählen Kniebeugen auf zwei Arten: mit einer festen Regel und mit einem Verfahren, das aus Beispielen lernt."],
-      ["So geht's", "Das Skelett im Video zeigt die erkannten Punkte, die Kurve unten den Kniewinkel. Regel A zählt eine Wiederholung, wenn der Winkel unter die rote und dann über die grüne Linie geht. Für B klicken Sie auf „= oben“ / „= unten“, während die Person oben bzw. unten ist (oder lassen die Regel Beispiele liefern)."],
-      ['Worauf achten?', "Die feste Regel funktioniert nur, wenn der Blickwinkel stimmt – von vorn gefilmt sieht der Kniewinkel anders aus. Das gelernte Verfahren nutzt mehrere Merkmale und passt sich an die gegebenen Beispiele an. Die Kamera startet nur nach Klick; nichts wird gespeichert."]
+      ["So geht's", "Das Skelett im Video zeigt die erkannten Punkte, die Kurve unten den Kniewinkel. Regel A zählt eine Wiederholung, wenn der Winkel unter die rote und dann über die grüne Linie geht. Für B übernehmen Sie Beispiele von der Regel – die Momente fliegen als „oben“ / „unten“ ins Feld B – und klicken dann auf „Modell trainieren“. Die Karte unten rechts zeigt die Vorhersage des Modells: grün = oben, rot = unten."],
+      ['Worauf achten?', "Die feste Regel funktioniert nur, wenn der Blickwinkel stimmt – von vorn gefilmt („Frontal“) sieht der Kniewinkel anders aus. Das gelernte Verfahren nutzt mehrere Merkmale und passt sich an die gegebenen Beispiele an. Die Kamera startet nur nach Klick; nichts wird gespeichert."]
     ],
     concept: 'Vortrainierte Modelle als Merkmalsextraktoren, Feature Engineering (Körperpunkte → Gelenkwinkel), feste Regel vs. Lernen aus Beispielen, Robustheit gegenüber dem Kamerawinkel.',
     method: 'Pose-Keypoints → Winkel → Regel vs. kNN', kind: 'standalone', src: 'apps/fach-sport/index.html', allow: 'camera',

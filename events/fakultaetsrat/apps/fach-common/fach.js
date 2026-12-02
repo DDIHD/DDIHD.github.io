@@ -12,6 +12,14 @@ export const locale = isEnglish ? 'en-US' : 'de-DE'
 export const t = (de, en) => (isEnglish ? en : de)
 document.documentElement.lang = isEnglish ? 'en' : 'de'
 
+// Enlarged demo page (lib/fach-page.js posts {type: 'fach-enlarge', on}): the stage drops its 16:10 shape
+// and fills the whole iframe (.sa-fill in standalone.css); canvases redraw on the resize event.
+window.addEventListener('message', (e) => {
+  if (e.source !== window.parent || e.data?.type !== 'fach-enlarge') return
+  document.documentElement.classList.toggle('sa-fill', !!e.data.on)
+  window.dispatchEvent(new Event('resize'))
+})
+
 /** Seeded PRNG (mulberry32). */
 export function mulberry32(seed) {
   let a = seed >>> 0
@@ -100,6 +108,8 @@ export function gate(container, { title, text, mb, load }) {
           if (msg) status.textContent = msg
         })
         box.remove()
+        // tells the demo page (lib/fach-page.js) that the app is running → it offers the enlarge button
+        try { window.parent.postMessage({ type: 'fach-ready' }, '*') } catch { /* standalone */ }
         resolve(result)
       } catch (error) {
         console.error(error)
